@@ -1,203 +1,297 @@
-<div align="center">🌍 AirQ Assistant
-A practical, explainable urban air-quality intelligence toolkit
-Current AQI · Hourly outlook · Activity guidance · Clean-air time planner
-<p>
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/Data-Open--Meteo%20%2F%20CAMS-2E8B57" alt="Open-Meteo / CAMS">
-  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License">
-</p>
-Know the air. Plan your day. Breathe a little smarter.
-</div>✨ What is AirQ Assistant?
-AirQ Assistant is a Python-based urban air-quality assistant that turns hourly air-quality model data into useful, understandable information. Enter a city or coordinates to view the current Air Quality Index (AQI), inspect pollutant sub-indices, explore an hourly forecast, receive activity-specific GO / CAUTION / AVOID guidance, or find the cleanest consecutive time window for an outdoor activity.
+ <div align="center">
 
-A key design choice: the health-advice engine is deterministic and rule-based, not an LLM chatbot. Its decisions can be inspected, tested, and explained.
-Data transparency: AirQ currently uses Open-Meteo geocoding and its CAMS-based air-quality model. These are modelled regional estimates, not readings from street-level sensors.
+# 🌍 AirQ Assistant
 
-🚀 Highlights
-Capability	What it does
-🌫️ Current AQI	Calculates AQI and shows pollutant sub-indices
-🇺🇸 US EPA scale	Supports the US EPA AQI scale
-🇮🇳 India CPCB scale	Supports India's CPCB National AQI (NAQI) scale
-🕒 Hourly forecast	Builds an hourly AQI outlook from available pollutant data
-🏃 Activity advice	Gives GO / CAUTION / AVOID guidance for walking, running, cycling, and opening windows
-🧑‍🤝‍🧑 User profiles	Supports general and more cautious sensitive profiles
-🪟 Cleanest-window planner	Finds the best consecutive time block within the next 48 hours
-🖥️ CLI + HTTP API	Use it from a terminal or integrate it through FastAPI
-🧪 Testable core	Standard-library core and provider-injected tests; tests do not need live network access
+### A practical, explainable urban air-quality intelligence toolkit
 
+**Current AQI · Hourly Forecast · Activity Guidance · Clean-Air Time Planner**
 
-🧭 How it works
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-green?logo=fastapi)
+![Data](https://img.shields.io/badge/Data-Open--Meteo%20%2F%20CAMS-brightgreen)
+![License](https://img.shields.io/badge/License-MIT-blue)
+
+*Know the air. Plan your day. Breathe a little smarter.*
+
+</div>
+
+---
+
+## ✨ About the Project
+
+AirQ Assistant is a Python-based urban air-quality assistant that transforms air pollution data into useful and understandable information.
+
+Users can enter a city or coordinates to check the current Air Quality Index (AQI), view pollutant levels, explore hourly forecasts, receive activity recommendations, and find the cleanest time for outdoor activities.
+
+The system uses Open-Meteo geocoding and CAMS-based air-quality model data to provide air-quality information.
+
+**Key idea:** The health-advice engine uses deterministic, rule-based logic rather than an AI chatbot, making its recommendations explainable and testable.
+
+## 🚀 Features
+
+| Feature | Description |
+|---|---|
+| 🌫️ Live AQI | Displays current Air Quality Index |
+| 📊 Pollutant Analysis | Shows PM2.5, PM10, CO, NO2, SO2 and O3 |
+| 🇮🇳 India AQI | Supports CPCB National AQI scale |
+| 🇺🇸 US AQI | Supports US EPA AQI scale |
+| 🕒 Hourly Forecast | Provides future air-quality information |
+| 🏃 Activity Advice | GO / CAUTION / AVOID recommendations |
+| 👥 User Profiles | General and sensitive profiles |
+| 🪟 Cleanest Time Planner | Finds the best consecutive hours for outdoor activities |
+| 🖥️ CLI | Command-line interface |
+| 🌐 REST API | Optional FastAPI integration |
+
+## 🧠 How the System Works
+
+The project follows a simple data-processing pipeline.
+
 ```mermaid
 flowchart TD
-    A[User enters a city or coordinates] --> B[Resolve location]
-    B --> C[Open-Meteo air-quality endpoint]
-    C --> D[Hourly pollutant readings]
-    D --> E[Unit conversion and averaging]
-    E --> F[AQI sub-index per pollutant]
-    F --> G[Overall AQI = highest sub-index]
-    G --> H[Current AQI and hourly outlook]
-    H --> I[Activity advice rules]
-    H --> J[Cleanest-window planner]
-    I --> K[CLI / FastAPI response]
-    J --> K
+    A[User enters city or coordinates]
+    A --> B[Resolve Location]
+    B --> C[Open-Meteo API]
+    C --> D[Collect Air Quality Data]
+    D --> E[Process Pollutant Values]
+    E --> F[Calculate AQI]
+    F --> G[Generate Hourly Forecast]
+    G --> H[Activity Recommendation]
+    G --> I[Cleanest Time Planner]
+    H --> J[Display Results]
+    I --> J
 ```
-System architecture
+
+## 🏗️ System Architecture
+
 ```mermaid
 flowchart LR
-    subgraph Input
-      U[City name / latitude / longitude]
-    end
-    subgraph Provider
-      GEO[Open-Meteo Geocoding]
-      CAMS[Open-Meteo Air Quality<br/>CAMS model]
-    end
-    subgraph Core
-      CLIENT[client.py]
-      AQI[aqi.py]
-      SERVICE[service.py]
-      ADVICE[advice.py]
-      WINDOW[windows.py]
-    end
-    subgraph Interfaces
-      CLI[cli.py]
-      API[api.py<br/>FastAPI]
-    end
-    U --> GEO --> CLIENT
-    U --> CLIENT
-    CAMS --> CLIENT --> AQI --> SERVICE
+    U[User Input]
+    GEO[Geocoding API]
+    DATA[Air Quality API]
+    CLIENT[client.py]
+    AQI[aqi.py]
+    SERVICE[service.py]
+    ADVICE[advice.py]
+    WINDOW[windows.py]
+    CLI[CLI]
+    API[FastAPI]
+
+    U --> GEO
+    GEO --> CLIENT
+    DATA --> CLIENT
+    CLIENT --> AQI
+    AQI --> SERVICE
     SERVICE --> ADVICE
     SERVICE --> WINDOW
     SERVICE --> CLI
     SERVICE --> API
 ```
-🧠 Decision logic
-1. AQI calculation
-For each pollutant with enough available history, AirQ:
-1. Reads hourly concentrations for PM2.5, PM10, O₃, NO₂, SO₂, and CO.
-2. Applies the averaging method used by the selected scale (see the implementation notes below).
-3. Converts gas concentrations where the selected breakpoint table requires another unit.
-4. Maps the averaged concentration to a pollutant sub-index using the configured breakpoint bands.
-5. Selects the highest available sub-index as the overall AQI and identifies its pollutant as the dominant pollutant.
-```mermaid
-flowchart TD
-    A[Hourly pollutant history] --> B{Enough data for averaging?}
-    B -- No --> C[Skip pollutant]
-    B -- Yes --> D[Average / NowCast]
-    D --> E[Convert units if required]
-    E --> F[Apply concentration breakpoint]
-    F --> G[Calculate pollutant sub-index]
-    C --> H{Any valid sub-index?}
-    G --> H
-    H -- No --> I[AQI unavailable]
-    H -- Yes --> J[Highest sub-index]
-    J --> K[Overall AQI + category + dominant pollutant]
-```
-2. Activity recommendation
-The recommendation engine uses the calculated AQI level, activity, and profile. It returns a verdict and practical actions. The sensitive profile shifts the effective AQI level one level higher (up to level 5), so its advice is more cautious.
 
-Supported activities: walk, run, cycle, windows
-Supported profiles: general, sensitive
+## ⚙️ Main Logic
+
+### 1. AQI Calculation
+
+The system collects pollutant data and calculates individual pollutant sub-indices.
+
+Steps:
+
+1. Collect PM2.5, PM10, O3, NO2, SO2 and CO data.
+2. Apply the required averaging method.
+3. Convert pollutant units when necessary.
+4. Calculate pollutant sub-indices using breakpoint values.
+5. Select the highest sub-index as the overall AQI.
+6. Identify the dominant pollutant.
+
 ```mermaid
 flowchart TD
-    A[Current AQI level] --> B[Choose profile]
-    B --> C{Sensitive profile?}
-    C -- Yes --> D[Increase effective level by 1, max 5]
-    C -- No --> E[Keep current level]
-    D --> F[Compare with activity limit]
+    A[Pollutant Data]
+    A --> B[Calculate Average]
+    B --> C[Apply Breakpoints]
+    C --> D[Calculate Sub-Indices]
+    D --> E[Find Highest Sub-Index]
+    E --> F[Final AQI]
+    F --> G[Determine AQI Category]
+```
+
+### 2. Activity Recommendation
+
+The system provides recommendations based on AQI levels, activity type and user profile.
+
+Supported activities:
+
+- Walking
+- Running
+- Cycling
+- Opening windows
+
+Supported profiles:
+
+- General
+- Sensitive
+
+```mermaid
+flowchart TD
+    A[Current AQI]
+    A --> B[Select User Profile]
+    B --> C{Sensitive Profile?}
+    C -->|Yes| D[Increase Effective AQI Level]
+    C -->|No| E[Keep AQI Level]
+    D --> F[Check Activity Limit]
     E --> F
-    F --> G{Effective level}
-    G -- At or below limit --> H[GO]
-    G -- One level above limit --> I[CAUTION]
-    G -- More than one level above --> J[AVOID]
-    H --> K[Activity-specific message]
-    I --> K
-    J --> K
+    F --> G{AQI Level}
+    G -->|Safe| H[GO]
+    G -->|Moderate| I[CAUTION]
+    G -->|High| J[AVOID]
 ```
-3. Cleanest time window
-The planner scans consecutive hourly blocks in the next 48 hours. A candidate is valid only when all hours have AQI results, the hours are consecutive, and every slot starts within the requested local-hour range.
 
-Candidates are ranked by:
-1. Lowest worst-hour AQI.
-2. Lowest mean AQI when worst-hour values tie.
-3. Earliest start time when both values tie.
-This makes the recommendation cautious: a window is judged by its worst hour, not only its average.
-🧪 Example usage
-Install
-# Core CLI
+### 3. Cleanest Time Planner
+
+The system checks the next 48 hours and identifies the best consecutive time period for outdoor activities.
+
+It considers:
+
+- Lowest worst-hour AQI.
+- Lowest average AQI when worst-hour values are equal.
+- Earliest available time when both values are equal.
+
+This helps users choose a better time for outdoor activities.
+
+## 💻 Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/YOUR-USERNAME/airq-assistant.git
+```
+
+Move into the project directory:
+
+```bash
+cd airq-assistant
+```
+
+Install the project:
+
+```bash
 pip install -e .
+```
 
-# Optional HTTP API
+Install optional API dependencies:
+
+```bash
 pip install -e ".[api]"
+```
 
-# Development and tests
+Install development dependencies:
+
+```bash
 pip install -e ".[dev]"
-Command-line examples
-# Current AQI for Delhi using India CPCB NAQI
+```
+
+## ▶️ Usage
+
+### Check Current AQI
+
+```bash
 airq now "Delhi" --scale in
+```
 
-# Current AQI for Los Angeles using US EPA AQI
+### Check US AQI
+
+```bash
 airq now "Los Angeles" --scale us
+```
 
-# 24-hour AQI forecast
+### View Air Quality Forecast
+
+```bash
 airq forecast "Delhi" --hours 24 --scale in
+```
 
-# Advice for a sensitive user planning a run
+### Get Health Recommendations
+
+```bash
 airq advise "Lahore" --activity run --profile sensitive --scale in
+```
 
-# Find the cleanest 2-hour block between 06:00 and 20:00
+### Find the Cleanest Time
+
+```bash
 airq window "Beijing" --hours 2 --earliest 6 --latest 20
+```
 
-# Use coordinates instead of a place name
+### Search Using Coordinates
+
+```bash
 airq now --lat 30.9 --lon 75.8 --scale in
+```
 
-# Machine-readable JSON output
+### Get JSON Output
+
+```bash
 airq now "Delhi" --scale in --json
-Example output shape
-The values below are illustrative only; actual results depend on the live provider response.
-Delhi, Delhi, India  (28.613, 77.209)
-India CPCB NAQI  |  as of YYYY-MM-DD HH:MM local
+```
 
-AQI  [value]  [category]  (driven by [dominant pollutant])
+## 🌐 REST API
 
-Sub-indices (averaged per scale rules):
-  PM2.5  [value]   [concentration] ug/m3
-  PM10   [value]   [concentration] ug/m3
-🌐 HTTP API
-Install the API extra and start the server:
+Start the API server:
+
+```bash
 pip install -e ".[api]"
 uvicorn --factory airq.api:create_app --reload
-The API is then available at http://127.0.0.1:8000. Interactive API documentation is available at /docs.
-Method	Endpoint	Purpose
-GET	/health	Health check and package version
-GET	/v1/now	Current AQI and pollutant breakdown
-GET	/v1/advice	Activity recommendation
-GET	/v1/window	Cleanest time-window result
+```
 
+API documentation:
 
-Example requests:
+```text
+http://127.0.0.1:8000/docs
+```
+
+### Available Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Health check |
+| GET | `/v1/now` | Current AQI |
+| GET | `/v1/advice` | Activity recommendations |
+| GET | `/v1/window` | Cleanest time window |
+
+Example:
+
+```text
 GET /v1/now?place=Delhi&scale=in
+```
+
+```text
 GET /v1/advice?place=Delhi&scale=in&activity=run&profile=sensitive
+```
+
+```text
 GET /v1/window?place=Delhi&scale=in&hours=2&earliest=6&latest=20
-GET /health
-Location can be supplied as place or as both lat and lon. The scale accepts us or in.
-🗂️ Project structure
+```
+
+## 📁 Project Structure
+
+```text
 airq-assistant/
+│
 ├── .github/
 │   └── workflows/
-│       └── ci.yml          # Continuous integration workflow
+│       └── ci.yml
+│
 ├── src/
 │   └── airq/
 │       ├── __init__.py
-│       ├── advice.py       # Deterministic activity guidance
-│       ├── aqi.py          # Averaging, breakpoints, AQI calculation
-│       ├── api.py          # Optional FastAPI endpoints
-│       ├── cli.py          # Command-line interface
-│       ├── client.py       # Open-Meteo geocoding and data client
-│       ├── errors.py       # Domain-specific errors
-│       ├── models.py       # Location and pollutant-reading models
-│       ├── service.py      # Location resolution and AQI snapshots
-│       └── windows.py      # Cleanest consecutive-hour planner
+│       ├── advice.py
+│       ├── aqi.py
+│       ├── api.py
+│       ├── cli.py
+│       ├── client.py
+│       ├── errors.py
+│       ├── models.py
+│       ├── service.py
+│       └── windows.py
+│
 ├── tests/
 │   ├── conftest.py
 │   ├── test_advice.py
@@ -206,37 +300,80 @@ airq-assistant/
 │   ├── test_cli.py
 │   ├── test_client.py
 │   └── test_windows.py
+│
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
-⚙️ Implementation notes
-- Data provider: Open-Meteo Geocoding API and Open-Meteo Air Quality API (CAMS-based model output).
-- Pollutants: PM2.5, PM10, ozone (O₃), nitrogen dioxide (NO₂), sulphur dioxide (SO₂), and carbon monoxide (CO).
-- US scale: PM uses a 12-hour EPA-style NowCast; O₃ and CO use 8-hour means; NO₂ and SO₂ use latest-hour values in this implementation.
-- India scale: PM2.5, PM10, NO₂, and SO₂ use 24-hour means; O₃ and CO use 8-hour means.
-- Missing data: A pollutant is omitted when there is insufficient history for its averaging method. If no pollutant can produce a sub-index, AQI is unavailable.
-- Location lookup: The first geocoding result is selected. The resolved location and coordinates are shown; use coordinates when a precise location is important.
-- Core dependencies: Python standard library only. FastAPI and Uvicorn are optional.
-🛠️ Development
-pip install -e ".[dev]"
-ruff check .
+```
+
+## 🔬 Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| Open-Meteo API | Air-quality and location data |
+| CAMS | Atmospheric composition model data |
+| FastAPI | REST API development |
+| Pytest | Software testing |
+| Ruff | Code quality and linting |
+| Mermaid | Architecture diagrams |
+
+## ⚠️ Limitations
+
+- The project uses modelled air-quality data, not direct street-level sensor readings.
+- Pollution estimates may differ from official monitoring stations.
+- AQI results are approximate and may differ from official regulatory calculations.
+- Forecast accuracy has not yet been benchmarked against ground observations.
+- Recommendations are general information and not medical advice.
+
+## 🔮 Future Improvements
+
+- [ ] Integrate real-world ground-monitoring stations.
+- [ ] Add interactive pollution maps.
+- [ ] Improve prediction accuracy using machine learning.
+- [ ] Add real-time pollution alerts.
+- [ ] Develop a web-based dashboard.
+- [ ] Add more personalized health recommendations.
+- [ ] Compare predicted AQI with actual observed AQI.
+
+## 🧪 Testing
+
+Run tests:
+
+```bash
 pytest
-Tests use a fake/injected provider, so the test suite does not need live network access.
-⚠️ Limitations & responsible use
-- Not street-level monitoring: CAMS output is modelled on a coarse grid. It may smooth over traffic corridors, construction sites, and industrial hotspots, and can differ from local monitoring stations.
-- AQI is approximate: The project uses simplified averaging and breakpoint handling. It is an approximation for informational use, not an official regulatory AQI calculation. Results may differ from official government portals.
-- AQI scales are not interchangeable: US EPA AQI and India CPCB NAQI use different breakpoints and categories. Select the scale relevant to the location and audience.
-- Forecast accuracy is not yet benchmarked: The project does not currently include backtesting against ground observations or published forecast-error metrics.
-- Advice is not medical advice: Recommendations are rule-based general guidance, not a diagnosis or substitute for professional medical advice. The sensitive profile is a broad category, not an individualized health assessment.
-For health-critical decisions, consult local official air-quality information and follow guidance from a qualified healthcare professional.
-🗺️ Roadmap
-- [ ] Add a ground-monitor data provider (for example, OpenAQ) and compare model estimates with observations.
-- [ ] Backtest forecasts against observed measurements and publish error metrics.
-- [ ] Add configurable personal thresholds and more granular user profiles.
-- [ ] Add configurable pollution-threshold alerts and scheduled notifications.
-🤝 Contributing
-Contributions, bug reports, and ideas are welcome. Please open an issue to discuss a significant change before submitting a pull request. Add or update tests for behavior changes.
-📄 License
-Distributed under the MIT License. See LICENSE for details.
-<div align="center">Built to make urban air-quality information easier to understand and act on.
+```
+
+Check code quality:
+
+```bash
+ruff check .
+```
+
+The test suite uses a fake provider, so tests do not require live API access.
+
+## 🤝 Contributing
+
+Contributions are welcome!
+
+1. Fork this repository.
+2. Create a new branch.
+3. Make your changes.
+4. Add tests where appropriate.
+5. Submit a pull request.
+
+## 📄 License
+
+This project is distributed under the MIT License. See the `LICENSE` file for details.
+
+---
+
+<div align="center">
+
+### 🌍 AirQ Assistant
+
+**Making air-quality information easier to understand and act on.**
+
+*Know the air. Make smarter decisions. Stay safe.*
+
 </div>
